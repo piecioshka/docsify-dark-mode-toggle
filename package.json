@@ -21,6 +21,7 @@
   "files": [
     "index.js",
     "index.css",
+    "boot.js",
     "LICENSE"
   ],
   "keywords": [
@@ -34,5 +35,15 @@
     "prefers-color-scheme"
   ],
   "main": "index.js",
-  "style": "index.css"
+  "style": "index.css",
+  "scripts": {
+    "test": "playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "ci": "npm run format:check && npm test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "prettier": "3.10.1"
+  }
 }

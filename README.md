@@ -10,7 +10,7 @@
 Adds a floating button that switches the site between light and dark palettes,
 respects `prefers-color-scheme`, and persists the user's choice in `localStorage`.
 
-Works just as well in any plain HTML page — Docsify is not required.
+Works just as well in any plain HTML page - Docsify is not required.
 
 | Light                                                                      | Dark                                                                     |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -30,29 +30,50 @@ Works just as well in any plain HTML page — Docsify is not required.
 
 ### Via CDN (recommended for Docsify sites)
 
-Add **after** `docsify.min.js` in your `index.html`:
+Add the stylesheet and the boot script to `<head>`, and the plugin **after**
+`docsify.min.js`:
 
 ```html
-<link
-  rel="stylesheet"
-  href="https://unpkg.com/docsify-dark-mode-toggle/index.css"
-/>
-<!-- ...your docsify config and script... -->
-<script src="https://unpkg.com/docsify-dark-mode-toggle/index.js"></script>
+<head>
+  <!-- ...your docsify theme... -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/docsify-dark-mode-toggle@1/index.css"
+  />
+  <script src="https://unpkg.com/docsify-dark-mode-toggle@1/boot.js"></script>
+</head>
+<body>
+  <!-- ...your docsify config and script... -->
+  <script src="https://unpkg.com/docsify-dark-mode-toggle@1/index.js"></script>
+</body>
 ```
 
-Pin a version for reproducible builds:
+The URLs use the `@1` range on purpose: you get every fix released in the 1.x
+line (no breaking changes by semver) without editing the URL, while a future
+2.0 never lands on your site by surprise. For fully reproducible builds pin an
+exact version from the
+[npm versions list](https://www.npmjs.com/package/docsify-dark-mode-toggle?activeTab=versions),
+e.g. `docsify-dark-mode-toggle@1.1.0`.
+
+[jsDelivr](https://www.jsdelivr.com/) works the same way:
+`https://cdn.jsdelivr.net/npm/docsify-dark-mode-toggle@1/index.js` (and
+`index.css`, `boot.js`).
+
+### Avoiding the light flash (`boot.js`)
+
+`index.js` is loaded at the end of the page, so on a dark site the browser
+could paint the light theme for a moment before the plugin runs. `boot.js` is
+a tiny script that, loaded synchronously in `<head>` (no `async` or `defer`),
+reads the saved choice from `localStorage` (falling back to
+`prefers-color-scheme`) and sets the `dark-mode` class on `<html>` right away.
+
+It is optional: without it the plugin works as before, only the first paint
+may be light. If you use a custom `storageKey`, pass the same key to the boot
+script, because it runs before your `window.$docsify` config:
 
 ```html
-<link
-  rel="stylesheet"
-  href="https://unpkg.com/docsify-dark-mode-toggle@1.0.0/index.css"
-/>
-<script src="https://unpkg.com/docsify-dark-mode-toggle@1.0.0/index.js"></script>
+<script src="boot.js" data-storage-key="my-docs-theme"></script>
 ```
-
-[jsDelivr](https://www.jsdelivr.com/) works too:
-`https://cdn.jsdelivr.net/npm/docsify-dark-mode-toggle@1.0.0/index.js`
 
 ### Via npm
 
@@ -60,16 +81,25 @@ Pin a version for reproducible builds:
 npm install docsify-dark-mode-toggle
 ```
 
-Then import the CSS and reference the JS however your bundler / setup expects.
+Then serve the files from `node_modules/docsify-dark-mode-toggle/` (or copy
+them into your site) and reference them locally:
+
+```html
+<link rel="stylesheet" href="vendor/docsify-dark-mode-toggle/index.css" />
+<script src="vendor/docsify-dark-mode-toggle/boot.js"></script>
+<!-- ...at the end of <body>, after docsify.min.js... -->
+<script src="vendor/docsify-dark-mode-toggle/index.js"></script>
+```
 
 ## Usage
 
-No configuration is required — drop the two tags in and a toggle button appears
+No configuration is required - drop the tags in and a toggle button appears
 in the top-left corner of the page.
 
 The script adds the class `dark-mode` to `<html>` when dark mode is active, so
 your custom CSS can target either `html.dark-mode` or any of the variables
-defined in `index.css`.
+defined in `index.css`. The button exposes its state to assistive technology
+with `aria-pressed` (`"true"` while dark mode is on).
 
 ## Configuration
 
@@ -121,8 +151,8 @@ html.dark-mode {
 }
 ```
 
-You can also place your own `<button class="dark-mode-toggle">` in the markup
-— if one already exists, the script reuses it instead of creating a new one.
+You can also place your own `<button class="dark-mode-toggle">` in the markup -
+if one already exists, the script reuses it instead of creating a new one.
 
 ## How it works
 

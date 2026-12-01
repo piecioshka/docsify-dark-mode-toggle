@@ -1,0 +1,130 @@
+import { expect, test } from "@playwright/test";
+
+const STORAGE_KEY = "color-scheme";
+
+// Records whether <html> already had the dark-mode class at the moment <body>
+// was inserted, i.e. before the first paint of the page content.
+function recordClassAtBodyStart() {
+  const observer = new MutationObserver(() => {
+    if (!document.body) return;
+    window.__darkAtBodyStart =
+      document.documentElement.classList.contains("dark-mode");
+    observer.disconnect();
+  });
+  observer.observe(document, { childList: true, subtree: true });
+}
+
+// WCAG 2.x contrast ratio between the text color of `selector` and the page
+// background (html.dark-mode paints the background on <html>).
+function contrastOf(selector) {
+  function parse(color) {
+    const [r, g, b] = color.match(/[\d.]+/g).map(Number);
+    return [r, g, b];
+  }
+  function luminance([r, g, b]) {
+    const [lr, lg, lb] = [r, g, b].map((v) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+  }
+  const el = document.querySelector(selector);
+  if (!el) throw new Error(`Missing element: ${selector}`);
+  const fg = luminance(parse(getComputedStyle(el).color));
+  const bg = luminance(
+    parse(getComputedStyle(document.documentElement).backgroundColor),
+  );
+  const [hi, lo] = fg > bg ? [fg, bg] : [bg, fg];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+async function openDemo(page) {
+  await page.goto("/demo/");
+  await expect(page.locator(".markdown-section h2").first()).toBeVisible();
+  return page.locator(".dark-mode-toggle");
+}
+
+test.describe("light system preference", () => {
+  test.use({ colorScheme: "light" });
+
+  test("toggles, stores the choice and restores it after reload", async ({
+    page,
+  }) => {
+    const toggle = await openDemo(page);
+    const html = page.locator("html");
+
+    await expect(html).not.toHaveClass(/dark-mode/);
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(toggle).toHaveAttribute("aria-label", "Enable dark mode");
+
+    await toggle.click();
+
+    await expect(html).toHaveClass(/dark-mode/);
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveAttribute("aria-label", "Disable dark mode");
+    expect(
+      await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY),
+    ).toBe("dark");
+
+    await page.addInitScript(recordClassAtBodyStart);
+    await page.reload();
+    await openDemo(page);
+
+    await expect(html).toHaveClass(/dark-mode/);
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(await page.evaluate(() => window.__darkAtBodyStart)).toBe(true);
+
+    await toggle.click();
+    await expect(html).not.toHaveClass(/dark-mode/);
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(
+      await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY),
+    ).toBe("light");
+  });
+});
+
+test.describe("dark system preference", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("applies dark mode before the first paint", async ({ page }) => {
+    await page.addInitScript(recordClassAtBodyStart);
+    const toggle = await openDemo(page);
+
+    expect(await page.evaluate(() => window.__darkAtBodyStart)).toBe(true);
+    await expect(page.locator("html")).toHaveClass(/dark-mode/);
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("headings and sidebar text are readable", async ({ page }) => {
+    await openDemo(page);
+    await expect(page.locator("html")).toHaveClass(/dark-mode/);
+
+    const heading = await page.evaluate(
+      contrastOf,
+      ".markdown-section h2 .anchor span",
+    );
+    const sidebar = await page.evaluate(contrastOf, ".sidebar");
+
+    expect(heading).toBeGreaterThanOrEqual(4.5);
+    expect(sidebar).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+test.describe("without boot.js", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("the plugin alone still applies and toggles the theme", async ({
+    page,
+  }) => {
+    await page.route("**/boot.js", (route) => route.abort());
+    const toggle = await openDemo(page);
+    const html = page.locator("html");
+
+    await expect(html).toHaveClass(/dark-mode/);
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+    await toggle.click();
+    await expect(html).not.toHaveClass(/dark-mode/);
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  });
+});

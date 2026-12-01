@@ -40,9 +40,10 @@
   const STORAGE_LIGHT = "light";
   const SVG_NS = "http://www.w3.org/2000/svg";
 
-  const docsifyHost = /** @type {Window & { $docsify?: { darkMode?: DarkModeConfig } }} */ (
-    window
-  );
+  const docsifyHost =
+    /** @type {Window & { $docsify?: { darkMode?: DarkModeConfig } }} */ (
+      window
+    );
   /** @type {DarkModeConfig} */
   const userConfig = docsifyHost.$docsify?.darkMode || {};
   const storageKey = userConfig.storageKey || DEFAULTS.storageKey;
@@ -127,9 +128,16 @@
   function parseIcon(input, fallback) {
     if (input instanceof SVGElement) return input;
     if (typeof input === "string" && input.trim()) {
-      const doc = new DOMParser().parseFromString(input.trim(), "image/svg+xml");
+      const doc = new DOMParser().parseFromString(
+        input.trim(),
+        "image/svg+xml",
+      );
       const root = doc.documentElement;
-      if (root && root.nodeName.toLowerCase() === "svg" && !doc.querySelector("parsererror")) {
+      if (
+        root &&
+        root.nodeName.toLowerCase() === "svg" &&
+        !doc.querySelector("parsererror")
+      ) {
         return /** @type {SVGElement} */ (/** @type {unknown} */ (root));
       }
     }
@@ -164,6 +172,7 @@
     button.replaceChildren(isDark ? sunIcon : moonIcon);
     button.setAttribute("aria-label", label);
     button.setAttribute("title", label);
+    button.setAttribute("aria-pressed", String(isDark));
   }
 
   function createButton() {
@@ -191,6 +200,10 @@
       if (storage.get() === null) render(button, event.matches);
     });
   }
+
+  // Apply the class as early as possible. boot.js in <head> does this before
+  // the first paint; without it, this still beats waiting for DOMContentLoaded.
+  document.documentElement.classList.toggle(DARK_CLASS, resolveInitialDark());
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

@@ -2,10 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>docsify-dark-mode-toggle — demo</title>
+    <title>docsify-dark-mode-toggle - demo</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Live demo of docsify-dark-mode-toggle." />
-    <link rel="stylesheet" href="https://unpkg.com/docsify/lib/themes/vue.css" />
+    <script src="../boot.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/docsify@4/lib/themes/vue.css"
+    />
     <link rel="stylesheet" href="../index.css" />
   </head>
   <body>
@@ -19,12 +23,15 @@
         basePath: "../",
         darkMode: {
           messages: {
-            de: { enable: "Dunkles Design aktivieren", disable: "Dunkles Design deaktivieren" },
+            de: {
+              enable: "Dunkles Design aktivieren",
+              disable: "Dunkles Design deaktivieren",
+            },
           },
         },
       };
     </script>
-    <script src="https://unpkg.com/docsify/lib/docsify.min.js"></script>
+    <script src="https://unpkg.com/docsify@4/lib/docsify.min.js"></script>
     <script src="../index.js"></script>
   </body>
 </html>
