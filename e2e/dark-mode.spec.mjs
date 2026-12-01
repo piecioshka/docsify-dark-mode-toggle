@@ -55,13 +55,15 @@ test.describe("light system preference", () => {
 
     await expect(html).not.toHaveClass(/dark-mode/);
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await expect(toggle).toHaveAttribute("aria-label", "Enable dark mode");
+    await expect(toggle).toHaveAttribute("aria-label", "Dark mode");
+    await expect(toggle).toHaveAttribute("title", "Enable dark mode");
 
     await toggle.click();
 
     await expect(html).toHaveClass(/dark-mode/);
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await expect(toggle).toHaveAttribute("aria-label", "Disable dark mode");
+    await expect(toggle).toHaveAttribute("aria-label", "Dark mode");
+    await expect(toggle).toHaveAttribute("title", "Disable dark mode");
     expect(
       await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY),
     ).toBe("dark");

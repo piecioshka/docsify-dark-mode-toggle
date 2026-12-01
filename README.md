@@ -99,7 +99,8 @@ in the top-left corner of the page.
 The script adds the class `dark-mode` to `<html>` when dark mode is active, so
 your custom CSS can target either `html.dark-mode` or any of the variables
 defined in `index.css`. The button exposes its state to assistive technology
-with `aria-pressed` (`"true"` while dark mode is on).
+with `aria-pressed` (`"true"` while dark mode is on) and a constant accessible
+name (`label`, e.g. "Dark mode"); the tooltip says what a click will do.
 
 ## Configuration
 
@@ -114,6 +115,7 @@ All options are optional and read from `window.$docsify.darkMode`:
       messages: {
         // merged with built-in en/pl
         de: {
+          label: "Dunkles Design",
           enable: "Dunkles Design aktivieren",
           disable: "Dunkles Design deaktivieren",
         },
@@ -125,12 +127,12 @@ All options are optional and read from `window.$docsify.darkMode`:
 </script>
 ```
 
-| Option       | Type                                  | Default          | Description                                                                                                  |
-| ------------ | ------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------ |
-| `storageKey` | `string`                              | `"color-scheme"` | `localStorage` key under which the user's choice is stored (`"dark"` / `"light"`).                           |
-| `messages`   | `Record<string, { enable, disable }>` | English + Polish | Per-locale labels for the button. Locale is taken from `<html lang>` (falling back to `navigator.language`). |
-| `sunIcon`    | `string \| SVGElement`                | built-in sun     | Icon shown when dark mode is **active** (click switches to light).                                           |
-| `moonIcon`   | `string \| SVGElement`                | built-in moon    | Icon shown when dark mode is **inactive** (click switches to dark).                                          |
+| Option       | Type                                         | Default          | Description                                                                                                                                                                                         |
+| ------------ | -------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storageKey` | `string`                                     | `"color-scheme"` | `localStorage` key under which the user's choice is stored (`"dark"` / `"light"`).                                                                                                                  |
+| `messages`   | `Record<string, { label, enable, disable }>` | English + Polish | Per-locale texts: `label` is the button's accessible name (falls back to `enable`), `enable`/`disable` are the tooltips. Locale is taken from `<html lang>` (falling back to `navigator.language`). |
+| `sunIcon`    | `string \| SVGElement`                       | built-in sun     | Icon shown when dark mode is **active** (click switches to light).                                                                                                                                  |
+| `moonIcon`   | `string \| SVGElement`                       | built-in moon    | Icon shown when dark mode is **inactive** (click switches to dark).                                                                                                                                 |
 
 ## Styling
 
