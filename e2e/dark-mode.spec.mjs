@@ -85,6 +85,15 @@ test.describe("light system preference", () => {
   });
 });
 
+test("the toggle stays a bare icon despite the theme's button styles", async ({
+  page,
+}) => {
+  const toggle = await openDemo(page);
+
+  await expect(toggle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(toggle.locator("svg")).toHaveCSS("width", "24px");
+});
+
 test.describe("dark system preference", () => {
   test.use({ colorScheme: "dark" });
 
