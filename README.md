@@ -38,25 +38,25 @@ Add the stylesheet and the boot script to `<head>`, and the plugin **after**
   <!-- ...your docsify theme... -->
   <link
     rel="stylesheet"
-    href="https://unpkg.com/docsify-dark-mode-toggle@1/index.css"
+    href="https://unpkg.com/docsify-dark-mode-toggle@2/index.css"
   />
-  <script src="https://unpkg.com/docsify-dark-mode-toggle@1/boot.js"></script>
+  <script src="https://unpkg.com/docsify-dark-mode-toggle@2/boot.js"></script>
 </head>
 <body>
   <!-- ...your docsify config and script... -->
-  <script src="https://unpkg.com/docsify-dark-mode-toggle@1/index.js"></script>
+  <script src="https://unpkg.com/docsify-dark-mode-toggle@2/index.js"></script>
 </body>
 ```
 
-The URLs use the `@1` range on purpose: you get every fix released in the 1.x
+The URLs use the `@2` range on purpose: you get every fix released in the 2.x
 line (no breaking changes by semver) without editing the URL, while a future
-2.0 never lands on your site by surprise. For fully reproducible builds pin an
+3.0 never lands on your site by surprise. For fully reproducible builds pin an
 exact version from the
 [npm versions list](https://www.npmjs.com/package/docsify-dark-mode-toggle?activeTab=versions),
-e.g. `docsify-dark-mode-toggle@1.1.0`.
+e.g. `docsify-dark-mode-toggle@2.0.0`.
 
 [jsDelivr](https://www.jsdelivr.com/) works the same way:
-`https://cdn.jsdelivr.net/npm/docsify-dark-mode-toggle@1/index.js` (and
+`https://cdn.jsdelivr.net/npm/docsify-dark-mode-toggle@2/index.js` (and
 `index.css`, `boot.js`).
 
 ### Avoiding the light flash (`boot.js`)
