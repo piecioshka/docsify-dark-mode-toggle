@@ -13,6 +13,7 @@
  *       },
  *       sunIcon: "<svg ...>...</svg>",            // SVG string (overrides default)
  *       moonIcon: "<svg ...>...</svg>",
+ *       shortcut: "d",                            // toggle key, false = none
  *     },
  *   };
  */
@@ -24,11 +25,13 @@
    *   messages?: Record<string, Partial<DarkModeMessages>>;
    *   sunIcon?: string | SVGElement;
    *   moonIcon?: string | SVGElement;
+   *   shortcut?: string | false;
    * }} DarkModeConfig
    */
 
   const DEFAULTS = {
     storageKey: "color-scheme",
+    shortcut: "d",
     /** @type {Record<string, DarkModeMessages>} */
     messages: {
       en: {
@@ -55,6 +58,7 @@
   /** @type {DarkModeConfig} */
   const userConfig = docsifyHost.$docsify?.darkMode || {};
   const storageKey = userConfig.storageKey || DEFAULTS.storageKey;
+  const shortcut = userConfig.shortcut ?? DEFAULTS.shortcut;
   /** @type {Record<string, DarkModeMessages>} */
   const messages = { ...DEFAULTS.messages };
   if (userConfig.messages) {
@@ -180,7 +184,9 @@
     // The tooltip still says what a click will do.
     button.replaceChildren(isDark ? sunIcon : moonIcon);
     button.setAttribute("aria-label", i18n.label || i18n.enable);
-    button.setAttribute("title", isDark ? i18n.disable : i18n.enable);
+    const hint = shortcut ? ` (${shortcut.toUpperCase()})` : "";
+    button.setAttribute("title", (isDark ? i18n.disable : i18n.enable) + hint);
+    if (shortcut) button.setAttribute("aria-keyshortcuts", shortcut);
     button.setAttribute("aria-pressed", String(isDark));
   }
 
@@ -191,6 +197,29 @@
     return btn;
   }
 
+  /**
+   * Whether the pressed key is the shortcut and not text being typed.
+   *
+   * @param {KeyboardEvent} event
+   */
+  function isShortcut(event) {
+    if (!shortcut || event.key?.toLowerCase() !== shortcut.toLowerCase()) {
+      return false;
+    }
+    if (event.defaultPrevented || event.repeat) return false;
+    if (event.metaKey || event.ctrlKey || event.altKey) return false;
+    if (document.querySelector("dialog:modal")) return false;
+    // The first element of the path is the field itself, even in a shadow root.
+    const target = event.composedPath()[0];
+    return !(
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        target.matches(
+          "textarea, select, input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset])",
+        ))
+    );
+  }
+
   function init() {
     const existing = document.querySelector(".dark-mode-toggle");
     const button =
@@ -199,10 +228,15 @@
 
     render(button, resolveInitialDark());
 
-    button.addEventListener("click", () => {
+    const toggle = () => {
       const next = !isDarkActive();
       storage.set(next ? STORAGE_DARK : STORAGE_LIGHT);
       render(button, next);
+    };
+
+    button.addEventListener("click", toggle);
+    document.addEventListener("keydown", (event) => {
+      if (isShortcut(event)) toggle();
     });
 
     darkQuery?.addEventListener("change", (event) => {

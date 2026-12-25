@@ -47,6 +47,50 @@ async function openDemo(page) {
 test.describe("light system preference", () => {
   test.use({ colorScheme: "light" });
 
+  test("D switches the theme, except while typing or with a modifier", async ({
+    page,
+  }) => {
+    await openDemo(page);
+    const html = page.locator("html");
+
+    await page.keyboard.press("d");
+    await expect(html).toHaveClass(/dark-mode/);
+    expect(
+      await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY),
+    ).toBe("dark");
+    await page.keyboard.press("Shift+D");
+    await expect(html).not.toHaveClass(/dark-mode/);
+
+    await page.keyboard.press("Alt+d");
+    await expect(html).not.toHaveClass(/dark-mode/);
+
+    await page.evaluate(() => {
+      const input = document.createElement("input");
+      document.body.append(input);
+      input.focus();
+    });
+    await page.keyboard.press("d");
+    await expect(page.locator("input").last()).toHaveValue("d");
+    await expect(html).not.toHaveClass(/dark-mode/);
+  });
+
+  test("shortcut: false turns the key off", async ({ page }) => {
+    await page.addInitScript(() => {
+      let config;
+      Object.defineProperty(window, "$docsify", {
+        get: () => config,
+        set: (value) => {
+          config = { ...value, darkMode: { shortcut: false } };
+        },
+      });
+    });
+    const toggle = await openDemo(page);
+
+    await expect(toggle).toHaveAttribute("title", "Enable dark mode");
+    await page.keyboard.press("d");
+    await expect(page.locator("html")).not.toHaveClass(/dark-mode/);
+  });
+
   test("toggles, stores the choice and restores it after reload", async ({
     page,
   }) => {
@@ -56,14 +100,14 @@ test.describe("light system preference", () => {
     await expect(html).not.toHaveClass(/dark-mode/);
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(toggle).toHaveAttribute("aria-label", "Dark mode");
-    await expect(toggle).toHaveAttribute("title", "Enable dark mode");
+    await expect(toggle).toHaveAttribute("title", "Enable dark mode (D)");
 
     await toggle.click();
 
     await expect(html).toHaveClass(/dark-mode/);
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
     await expect(toggle).toHaveAttribute("aria-label", "Dark mode");
-    await expect(toggle).toHaveAttribute("title", "Disable dark mode");
+    await expect(toggle).toHaveAttribute("title", "Disable dark mode (D)");
     expect(
       await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY),
     ).toBe("dark");

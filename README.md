@@ -20,6 +20,7 @@ Works just as well in any plain HTML page - Docsify is not required.
 
 - 🌓 One-click toggle between light and dark palettes
 - 🪶 Zero dependencies - plain vanilla JS and CSS
+- ⌨️ Keyboard shortcut - `D` switches the theme (configurable, can be turned off)
 - 🖥️ Respects the system `prefers-color-scheme` preference out of the box
 - 💾 Persists the user's choice in `localStorage` (configurable storage key)
 - 🌍 i18n button labels - built-in English and Polish, easy to extend
@@ -122,6 +123,7 @@ All options are optional and read from `window.$docsify.darkMode`:
       },
       sunIcon: "<svg ...>...</svg>", // optional SVG string (or SVGElement)
       moonIcon: "<svg ...>...</svg>",
+      shortcut: "d", // toggle key (default: "d"), false turns it off
     },
   };
 </script>
@@ -133,6 +135,7 @@ All options are optional and read from `window.$docsify.darkMode`:
 | `messages`   | `Record<string, { label, enable, disable }>` | English + Polish | Per-locale texts: `label` is the button's accessible name (falls back to `enable`), `enable`/`disable` are the tooltips. Locale is taken from `<html lang>` (falling back to `navigator.language`). |
 | `sunIcon`    | `string \| SVGElement`                       | built-in sun     | Icon shown when dark mode is **active** (click switches to light).                                                                                                                                  |
 | `moonIcon`   | `string \| SVGElement`                       | built-in moon    | Icon shown when dark mode is **inactive** (click switches to dark).                                                                                                                                 |
+| `shortcut`   | `string \| false`                            | `"d"`            | Key that switches the theme. Ignored in text fields, under a modal dialog and with Cmd, Ctrl or Alt held; `false` turns it off.                                                                     |
 
 ## Styling
 
